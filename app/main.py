@@ -21,57 +21,33 @@ m = Magika()
 
 @app.get("/ready")
 def get_status():
-    return {"status": "ok"}
+	return StatusResponse()
 
 
-@app.post("/uploadfile")
+@app.post("/mime")
 def create_upload_file(ufile: UploadFile):
-    data = bytes()
-    res = None
-    file = ufile.file
+	file = ufile.file
+	data = bytes()
+	res = None
 
-    while True:
-        current = file.read(48)
-        if not current:
-            break
+	while True:
+		current = file.read(settings.buffer_size)
+		if not current:
+			break
 
-        data += current
-        res = m.identify_bytes(data)
-        if res.ok:
-            if res.score > 0.7:
-                break
-        else:
-            logger.error(f"Error: {res.status}")
+		data += current
+		res = m.identify_bytes(data)
+		if res.ok:
+			if res.score > settings.threshold:
+				break
+		else:
+			logger.error(f"Error: {res.status}")
 
-    file.close()
+	file.close()
 
-    if res and res.ok:
-        return {"description": res.output.description, "MIME": res.output.mime_type}
-    else:
-        return {"description": "unknown", "MIME": "none"}
-
-
-# MagikaResult(
-#        path=-,
-#         status=ok,
-#         prediction=MagikaPrediction(
-#             dl=ContentTypeInfo(
-#                 label=javascript,
-#                 mime_type='application/javascript',
-#                 group='code',
-#                 description='JavaScript source',
-#                 extensions=['js', 'mjs', 'cjs'],
-#                 is_text=True
-#             ),
-#             output=ContentTypeInfo(
-#                 label=txt,
-#                 mime_type='text/plain',
-#                 group='text',
-#                 description='Generic text document',
-#                 extensions=['txt'],
-#                 is_text=True
-#             ),
-#             score=0.32020658254623413,
-#             overwrite_reason=<OverwriteReason.LOW_CONFIDENCE:'low_confidence'>
-#     )
-# )
+	if res and res.ok:
+		return MimeResponse(
+			True, res.output.is_text, res.output.description, res.output.mime_type, res.score
+		)
+	else:
+		return MimeResponse(False, False, "unknown", "n/a", -1.0)
