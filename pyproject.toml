@@ -10,3 +10,12 @@ dependencies = [
     "pydantic==2.13.4",
     "python-multipart==0.0.32",
 ]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "tab"
+skip-magic-trailing-comma = false
+line-ending = "auto"
