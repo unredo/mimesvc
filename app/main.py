@@ -1,7 +1,17 @@
 import logging
+import os
 
 from fastapi import FastAPI, UploadFile
 from magika import Magika
+
+from app.mime_response import MimeResponse
+from app.settings import Settings
+from app.status_response import StatusResponse
+
+settings = Settings(
+	int(os.environ.get(Settings.threshold_id, 80)),
+	int(os.environ.get(Settings.buffer_size_id, 1024)),
+)
 
 logger = logging.getLogger("uvicorn.error")
 
