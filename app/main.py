@@ -4,13 +4,14 @@ import os
 from fastapi import FastAPI, UploadFile
 from magika import Magika
 
-from app.mime_response import MimeResponse
+from app.response.mime_response import MimeResponse
+from app.response.status_response import StatusResponse
 from app.settings import Settings
-from app.status_response import StatusResponse
 
 settings = Settings(
-	int(os.environ.get(Settings.threshold_id, 80)),
-	int(os.environ.get(Settings.buffer_size_id, 1024)),
+	float(os.environ.get(Settings.threshold_id, 0.9)),
+	int(os.environ.get(Settings.buffer_size_id, 16000)),
+	int(os.environ.get(Settings.memory_limit_id, 250000)),
 )
 
 logger = logging.getLogger("uvicorn.error")
@@ -20,12 +21,12 @@ m = Magika()
 
 
 @app.get("/ready")
-def get_status():
+def get_status() -> StatusResponse:
 	return StatusResponse()
 
 
 @app.post("/mime")
-def create_upload_file(ufile: UploadFile):
+def create_upload_file(ufile: UploadFile) -> MimeResponse:
 	file = ufile.file
 	data = bytes()
 	res = None
@@ -33,6 +34,9 @@ def create_upload_file(ufile: UploadFile):
 	while True:
 		current = file.read(settings.buffer_size)
 		if not current:
+			break
+
+		if len(data) + len(current) > settings.memory_limit:
 			break
 
 		data += current
@@ -46,8 +50,9 @@ def create_upload_file(ufile: UploadFile):
 	file.close()
 
 	if res and res.ok:
+		status = True if res.score > settings.threshold else False
 		return MimeResponse(
-			True, res.output.is_text, res.output.description, res.output.mime_type, res.score
+			status, res.output.is_text, res.output.description, res.output.mime_type, res.score
 		)
 	else:
 		return MimeResponse(False, False, "unknown", "n/a", -1.0)
