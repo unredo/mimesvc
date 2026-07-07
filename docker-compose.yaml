@@ -1,0 +1,82 @@
+services:
+  mimeproxy:
+    container_name: mimeproxy
+    image: traefik:v3.7.1@sha256:6b9cbca6fac42ab0075f5437d8dc1685cfd188626d8d515839ea94f8b6271c42
+    restart: unless-stopped
+    healthcheck:
+      test: traefik healthcheck --ping
+      interval: 20s
+      timeout: 3s
+      retries: 5
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "127.0.0.1:8080:80"
+    networks:
+      - proxy
+      - default
+    volumes:
+      - ./docker/traefik/config/traefik.yml:/etc/traefik/traefik.yml:ro
+      - ./docker/traefik/config/dynamic-dev.yml:/etc/traefik/dynamic.yml:ro
+      - ./docker/traefik/certs:/certs:ro
+  
+  mimesvc:
+    container_name: mimesvc
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    healthcheck:
+      test: "python3 /app/ready.py"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    environment:
+      MIMESVC_THRESHOLD: "0.95"
+      MIMESVC_BUFFER_SIZE: "16000"
+      MIMESVC_MEM_LIMIT: "250000"
+    networks:
+      - default
+
+  whoami:
+    container_name: whoami
+    image: traefik/whoami:v1.11@sha256:200689790a0a0ea48ca45992e0450bc26ccab5307375b41c84dfc4f2475937ab
+    profiles:
+      - debug
+    networks:
+      - default
+
+  grafana:
+    container_name: grafana
+    image: grafana/grafana:13.1.0@sha256:121a7a9ece6dc10b969f1f96eed64b4f07dfac0d0b8abc070f7cb83bbde86f63
+    restart: unless-stopped
+    profiles:
+      - obs
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      - GF_SERVER_ROOT_URL=https://gf.docker.localhost/
+      - GF_PATHS_PROVISIONING=/home/grafana/provisioning
+    volumes:
+      - ./docker/grafana/grafana.ini:/etc/grafana/grafana.ini:ro
+      - ./docker/grafana/provisioning:/home/grafana/provisioning:ro
+      - ./docker/grafana/dashboards:/var/lib/grafana/dashboards
+      - grafana-storage:/var/lib/grafana
+
+  prometheus:
+    container_name: prometheus
+    image: prom/prometheus:v3.13.0-busybox@sha256:c6b27ea434f8389bfe233fbc7be381cf50587c286e871bc842008f5a1b1908a7
+    restart: unless-stopped
+    profiles:
+      - obs
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+
+volumes:
+  grafana-storage: {}
+
+networks:
+  default:
+  proxy:

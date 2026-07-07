@@ -1,0 +1,40 @@
+http:
+  routers:
+    routerMime:
+      entryPoints:
+        - web
+      middlewares:
+        - limit-middleware
+      service: mime-service 
+      rule: Host(`mime.docker.localhost`)
+    routerWhoami:
+      entryPoints:
+        - web
+      middlewares:
+        - limit-middleware 
+      service: whoami-service
+      rule: Host(`whoami.docker.localhost`)
+    routerInternal:
+      entryPoints:
+        - web
+      middlewares:
+        - limit-middleware 
+      service: api@internal
+      rule: Host(`proxy.docker.localhost`) && (PathPrefix(`/api`) || PathPrefix(`/dashboard`))
+  middlewares:
+    limit-middleware:
+      rateLimit:
+        average: 100
+        period: 1s
+        burst: 200
+
+  services:
+    mime-service:
+      loadBalancer:
+        servers:
+          - url: http://mimesvc:8000
+    whoami-service:
+      loadBalancer:
+        servers:
+          - url: http://whoami
+        passHostHeader: false
