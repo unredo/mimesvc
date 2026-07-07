@@ -1,0 +1,16 @@
+[
+  {
+    "name": "README.md",
+    "mime_type": "text/markdown",
+    "is_text": true,
+    "description": "Markdown document",
+    "score": 0.9
+  },
+  {
+    "name": "list.json",
+    "mime_type": "application/json",
+    "is_text": true,
+    "description": "JSON document",
+    "score": 0.75
+  }
+]
