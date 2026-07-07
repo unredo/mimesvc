@@ -1,0 +1,14 @@
+*.py[oc]
+__pycache__/
+.venv/
+.coverage/
+.vscode/
+.dockerignore
+.gitignore
+.editorconfig
+docker/traefik/
+docker/Dockerfile
+Dockerfile
+README*
+LICENSE*
+DS_Store
