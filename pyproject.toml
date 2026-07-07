@@ -1,16 +1,13 @@
 [project]
 name = "mimesvc"
 version = "0.1.0"
-description = "MIME type check service based on Magika"
+description = "Service to check MIME types based on Magika"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
     "fastapi[standard]==0.138.0",
-    "httpx2==2.4.0",
     "magika==1.0.3",
     "pydantic==2.13.4",
-    "pytest-cov==7.1.0",
-    "python-multipart==0.0.32",
 ]
 
 [tool.ruff]
@@ -24,6 +21,10 @@ line-ending = "auto"
 
 [dependency-groups]
 dev = [
+    "aiohttp==3.14.1",
     "coverage==7.14.3",
+    "httpx2==2.5.0",
     "pytest==9.1.1",
+    "pytest-cov==7.1.0",
+    "python-multipart==0.0.32",
 ]
