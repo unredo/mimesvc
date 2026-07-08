@@ -31,6 +31,8 @@ services:
       timeout: 5s
       retries: 5
       start_period: 20s
+    security_opt:
+      - no-new-privileges:true
     environment:
       MIMESVC_THRESHOLD: "0.95"
       MIMESVC_BUFFER_SIZE: "16000"
@@ -41,6 +43,8 @@ services:
   whoami:
     container_name: whoami
     image: traefik/whoami:v1.11@sha256:200689790a0a0ea48ca45992e0450bc26ccab5307375b41c84dfc4f2475937ab
+    security_opt:
+      - no-new-privileges:true
     profiles:
       - debug
     networks:
@@ -50,6 +54,8 @@ services:
     container_name: grafana
     image: grafana/grafana:13.1.0@sha256:121a7a9ece6dc10b969f1f96eed64b4f07dfac0d0b8abc070f7cb83bbde86f63
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
     profiles:
       - obs
     ports:
@@ -62,17 +68,23 @@ services:
       - ./docker/grafana/provisioning:/home/grafana/provisioning:ro
       - ./docker/grafana/dashboards:/var/lib/grafana/dashboards
       - grafana-storage:/var/lib/grafana
+    networks:
+      - default
 
   prometheus:
     container_name: prometheus
     image: prom/prometheus:v3.13.0-busybox@sha256:c6b27ea434f8389bfe233fbc7be381cf50587c286e871bc842008f5a1b1908a7
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
     profiles:
       - obs
     ports:
       - "127.0.0.1:9090:9090"
     volumes:
       - ./docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    networks:
+      - default
 
 volumes:
   grafana-storage: {}
