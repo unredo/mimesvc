@@ -1,0 +1,5 @@
+{
+  "python.testing.autoTestDiscoverOnSaveEnabled": true,
+  "python.testing.autoTestDiscoverOnSavePattern": "**/*_test.py",
+  "python.testing.pytestEnabled": true
+}
